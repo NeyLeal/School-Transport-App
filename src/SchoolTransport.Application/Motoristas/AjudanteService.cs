@@ -10,7 +10,8 @@ public class AjudanteService(
     IUsuarioRepository usuarios,
     ISenhaHasher senhaHasher,
     IUsuarioAtual usuarioAtual,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    IControleConexoesTempoReal conexoes)
 {
     public async Task<IReadOnlyList<AjudanteResponse>> ListarAsync(CancellationToken cancellationToken = default)
     {
@@ -50,11 +51,15 @@ public class AjudanteService(
         var motorista = await ObterMotoristaAsync(cancellationToken);
         var ajudante = motorista.RemoverAjudante(ajudanteId);
 
-        // Remove o login junto: libera o e-mail para um novo cadastro e corta o acesso imediatamente.
-        if (ajudante.UsuarioId is { } usuarioId && await usuarios.ObterPorIdAsync(usuarioId, cancellationToken) is { } usuario)
+        var usuarioId = ajudante.UsuarioId;
+
+        if (usuarioId is { } id && await usuarios.ObterPorIdAsync(id, cancellationToken) is { } usuario)
             usuarios.Remover(usuario);
 
         await unitOfWork.SalvarAsync(cancellationToken);
+
+        if (usuarioId is { } removido)
+            await conexoes.EncerrarConexoesDoUsuarioAsync(removido, CancellationToken.None);
     }
 
     private async Task<Motorista> ObterMotoristaAsync(CancellationToken cancellationToken) =>

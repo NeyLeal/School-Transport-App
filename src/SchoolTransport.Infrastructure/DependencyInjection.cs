@@ -30,6 +30,7 @@ public static class DependencyInjection
         services.AddScoped<IResponsavelRepository, ResponsavelRepository>();
         services.AddScoped<IAlunoRepository, AlunoRepository>();
         services.AddScoped<IViagemRepository, ViagemRepository>();
+        services.AddScoped<IVinculoTempoRealRepository, VinculoTempoRealRepository>();
 
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.Secao));
         services.AddSingleton<ITokenService, JwtTokenService>();
