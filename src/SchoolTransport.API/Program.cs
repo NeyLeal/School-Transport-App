@@ -1,11 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using SchoolTransport.API.Extensions;
-using SchoolTransport.API.Hubs;
 using SchoolTransport.API.Services;
 using SchoolTransport.Application;
 using SchoolTransport.Application.Common;
 using SchoolTransport.Application.Viagens;
-using SchoolTransport.Contracts.Viagens;
 using SchoolTransport.Infrastructure;
 using SchoolTransport.Infrastructure.Persistence;
 
@@ -27,7 +25,9 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<TratadorDeExcecoes>();
 builder.Services.AddOpenApiComJwt();
 builder.Services.AddControllers();
-builder.Services.AddSignalR();
+builder.Services.AddSignalR(options => options.EnableDetailedErrors = builder.Environment.IsDevelopment());
+builder.Services.AddSingleton<RegistroConexoesViagens>();
+builder.Services.AddSingleton<IControleConexoesTempoReal>(sp => sp.GetRequiredService<RegistroConexoesViagens>());
 builder.Services.AddScoped<IPublicadorViagens, SignalRPublicadorViagens>();
 
 var app = builder.Build();
@@ -55,7 +55,10 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+ix/hub-vinculo-atual
+app.MapHubViagens();
 app.MapSaude();
 app.MapHub<ViagensHub>($"/{TempoRealViagens.Rota}");
+
 
 app.Run();

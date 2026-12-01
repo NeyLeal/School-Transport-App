@@ -19,6 +19,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\SchoolTransport.Domain\SchoolTransport.Domain.csproj" />
     <ProjectReference Include="..\..\src\SchoolTransport.Application\SchoolTransport.Application.csproj" />
     <ProjectReference Include="..\..\src\SchoolTransport.Infrastructure\SchoolTransport.Infrastructure.csproj" />

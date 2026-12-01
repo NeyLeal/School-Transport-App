@@ -10,7 +10,8 @@ public class AlunoService(
     IEscolaRepository escolas,
     IResponsavelRepository responsaveis,
     IUsuarioAtual usuarioAtual,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    IControleConexoesTempoReal conexoes)
 {
     public async Task<IReadOnlyList<AlunoResponse>> ListarAsync(bool incluirInativos, CancellationToken cancellationToken = default)
     {
@@ -103,8 +104,12 @@ public class AlunoService(
     public async Task DesvincularResponsavelAsync(Guid id, Guid responsavelId, CancellationToken cancellationToken = default)
     {
         var aluno = await ObterEntidadeAsync(id, cancellationToken);
+        var usuarioId = aluno.Responsaveis.FirstOrDefault(r => r.ResponsavelId == responsavelId)?.Responsavel?.UsuarioId;
         aluno.DesvincularResponsavel(responsavelId);
         await unitOfWork.SalvarAsync(cancellationToken);
+
+        if (usuarioId is { } usuarioDoResponsavel)
+            await conexoes.RemoverAlunoDosGruposAsync(usuarioDoResponsavel, aluno.Id, CancellationToken.None);
     }
 
     private static AlunoDetalheResponse Detalhar(Aluno aluno) =>

@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using SchoolTransport.Application.Common;
 using SchoolTransport.Application.Alunos;
 using SchoolTransport.Application.Auth;
 using SchoolTransport.Application.Dispositivos;
@@ -22,6 +24,8 @@ public static class DependencyInjection
         services.AddScoped<ViagemService>();
         services.AddScoped<DispositivoService>();
         services.AddScoped<NotificacaoViagemService>();
+        services.AddScoped<AutorizacaoTempoRealService>();
+        services.TryAddSingleton<IControleConexoesTempoReal, ControleConexoesTempoRealNulo>();
 
         return services;
     }
