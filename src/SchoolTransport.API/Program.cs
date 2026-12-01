@@ -9,7 +9,11 @@ using SchoolTransport.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.WebHost.ConfigureKestrel(kestrel => kestrel.AddServerHeader = false);
+builder.WebHost.ConfigureKestrel(kestrel =>
+{
+    kestrel.AddServerHeader = false;
+    kestrel.AplicarLimiteDeCorpo();
+});
 builder.Configuration.ValidarHostsPermitidos(builder.Environment.IsDevelopment());
 
 builder.Services.AddApplication();
@@ -24,7 +28,7 @@ builder.Services.AddSaude();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<TratadorDeExcecoes>();
 builder.Services.AddOpenApiComJwt();
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddRespostaDeValidacaoSegura();
 builder.Services.AddSignalR(options => options.EnableDetailedErrors = builder.Environment.IsDevelopment());
 builder.Services.AddSingleton<RegistroConexoesViagens>();
 builder.Services.AddSingleton<IControleConexoesTempoReal>(sp => sp.GetRequiredService<RegistroConexoesViagens>());
@@ -55,10 +59,7 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-ix/hub-vinculo-atual
 app.MapHubViagens();
 app.MapSaude();
-app.MapHub<ViagensHub>($"/{TempoRealViagens.Rota}");
-
 
 app.Run();

@@ -43,6 +43,19 @@ public class AuthServiceLoginTests
     }
 
     [Fact]
+    public async Task Login_com_senha_antiga_de_seis_caracteres_deve_continuar_funcionando()
+    {
+        var usuario = new Usuario("Ana", Email, hasher.Gerar("abc123"), PerfilUsuario.Motorista);
+        usuarios.Adicionar(usuario);
+        var servico = CriarServico();
+
+        var resposta = await servico.LoginAsync(Pedido(Email, "abc123"));
+
+        Assert.Equal("token", resposta.Token);
+        Assert.Equal(0, usuario.FalhasLogin);
+    }
+
+    [Fact]
     public async Task Senha_errada_deve_registrar_falha_e_responder_credenciais_invalidas()
     {
         var usuario = CriarUsuarioCadastrado();

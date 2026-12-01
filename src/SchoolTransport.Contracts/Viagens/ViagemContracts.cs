@@ -1,4 +1,6 @@
+using System.ComponentModel.DataAnnotations;
 using SchoolTransport.Contracts.Comum;
+using SchoolTransport.Contracts.Validacao;
 
 namespace SchoolTransport.Contracts.Viagens;
 
@@ -17,7 +19,10 @@ public class AlterarEnderecoRequest
 {
     public Guid AlunoId { get; set; }
     public DateOnly Data { get; set; }
+    [EnumDataType(typeof(Trajeto), ErrorMessage = "Trajeto inválido.")]
     public Trajeto Trajeto { get; set; } = Trajeto.Ida;
+
+    [TextoObrigatorio(LimitesContrato.Endereco, "o endereço")]
     public string Endereco { get; set; } = string.Empty;
 }
 

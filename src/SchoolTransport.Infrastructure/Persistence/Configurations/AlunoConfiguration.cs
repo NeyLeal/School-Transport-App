@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using SchoolTransport.Domain.Common;
 using SchoolTransport.Domain.Entities;
 
 namespace SchoolTransport.Infrastructure.Persistence.Configurations;
@@ -9,10 +10,10 @@ public class AlunoConfiguration : AggregateConfiguration<Aluno>
     protected override void ConfigurarEntidade(EntityTypeBuilder<Aluno> builder)
     {
         builder.ToTable("Alunos");
-        builder.Property(x => x.Nome).HasMaxLength(150).IsRequired();
+        builder.Property(x => x.Nome).HasMaxLength(LimitesDeCampo.Nome).IsRequired();
         builder.Property(x => x.ValorMensalidade).HasPrecision(10, 2);
-        builder.Property(x => x.EnderecoPadraoIda).HasMaxLength(500).IsRequired();
-        builder.Property(x => x.EnderecoPadraoVolta).HasMaxLength(500).IsRequired();
+        builder.Property(x => x.EnderecoPadraoIda).HasMaxLength(LimitesDeCampo.Endereco).IsRequired();
+        builder.Property(x => x.EnderecoPadraoVolta).HasMaxLength(LimitesDeCampo.Endereco).IsRequired();
         builder.HasIndex(x => new { x.MotoristaId, x.Ativo });
 
         builder.HasOne<Motorista>()

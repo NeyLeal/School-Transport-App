@@ -14,8 +14,8 @@ public class Ajudante : BaseEntity
 
     internal Ajudante(string nome, string telefone, Guid motoristaId)
     {
-        Nome = Guard.Obrigatorio(nome, "O nome do ajudante é obrigatório.");
-        Telefone = Guard.Obrigatorio(telefone, "O telefone do ajudante é obrigatório.");
+        Nome = Guard.Obrigatorio(nome, "O nome do ajudante é obrigatório.", LimitesDeCampo.Nome);
+        Telefone = Guard.Obrigatorio(telefone, "O telefone do ajudante é obrigatório.", LimitesDeCampo.Telefone);
         MotoristaId = Guard.Obrigatorio(motoristaId, "O ajudante precisa estar vinculado a um motorista.");
     }
 

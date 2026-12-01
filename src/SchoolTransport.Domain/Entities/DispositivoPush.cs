@@ -13,14 +13,14 @@ public class DispositivoPush : AggregateRoot
     public DispositivoPush(Guid usuarioId, string token, string plataforma)
     {
         UsuarioId = Guard.Obrigatorio(usuarioId, "O dispositivo precisa estar vinculado a um usuário.");
-        Token = Guard.Obrigatorio(token, "O token do dispositivo é obrigatório.");
-        Plataforma = Guard.Obrigatorio(plataforma, "A plataforma do dispositivo é obrigatória.");
+        Token = Guard.Obrigatorio(token, "O token do dispositivo é obrigatório.", LimitesDeCampo.TokenDispositivo);
+        Plataforma = Guard.Obrigatorio(plataforma, "A plataforma do dispositivo é obrigatória.", LimitesDeCampo.Plataforma);
     }
 
     public void VincularA(Guid usuarioId, string plataforma)
     {
         UsuarioId = Guard.Obrigatorio(usuarioId, "O dispositivo precisa estar vinculado a um usuário.");
-        Plataforma = Guard.Obrigatorio(plataforma, "A plataforma do dispositivo é obrigatória.");
+        Plataforma = Guard.Obrigatorio(plataforma, "A plataforma do dispositivo é obrigatória.", LimitesDeCampo.Plataforma);
         MarcarComoAtualizado();
     }
 }
