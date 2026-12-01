@@ -13,6 +13,9 @@ public class UsuarioConfiguration : AggregateConfiguration<Usuario>
         builder.Property(x => x.Email).HasMaxLength(200).IsRequired();
         builder.Property(x => x.SenhaHash).HasMaxLength(200).IsRequired();
         builder.Property(x => x.Perfil).IsRequired();
+        builder.Property(x => x.FalhasLogin).IsConcurrencyToken();
+        builder.Property(x => x.UltimaFalhaLoginEm).IsConcurrencyToken();
+        builder.Property(x => x.BloqueadoAte);
         builder.HasIndex(x => x.Email).IsUnique();
     }
 }
