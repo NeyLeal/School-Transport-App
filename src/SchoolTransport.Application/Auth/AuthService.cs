@@ -1,5 +1,7 @@
+using Microsoft.Extensions.Logging;
 using SchoolTransport.Application.Common;
 using SchoolTransport.Contracts.Auth;
+using SchoolTransport.Domain.Common;
 using SchoolTransport.Domain.Entities;
 using SchoolTransport.Domain.Enums;
 
@@ -11,7 +13,10 @@ public class AuthService(
     IResponsavelRepository responsaveis,
     ISenhaHasher senhaHasher,
     ITokenService tokenService,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    PoliticaBloqueioLogin politicaBloqueio,
+    TimeProvider timeProvider,
+    ILogger<AuthService> logger)
 {
     public async Task<LoginResponse> RegistrarMotoristaAsync(RegistrarMotoristaRequest request, CancellationToken cancellationToken = default)
     {
@@ -34,9 +39,25 @@ public class AuthService(
     public async Task<LoginResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
     {
         var usuario = await usuarios.ObterPorEmailAsync(Senha.NormalizarEmail(request.Email), cancellationToken);
+        var agoraUtc = timeProvider.GetUtcNow().UtcDateTime;
 
-        if (usuario is null || !usuario.Ativo || !senhaHasher.Verificar(request.Senha, usuario.SenhaHash))
+        var senhaCorreta = senhaHasher.Verificar(request.Senha, usuario?.SenhaHash ?? senhaHasher.HashInexistente);
+
+        if (usuario is null || !usuario.Ativo || usuario.EstaBloqueado(agoraUtc))
             throw new CredenciaisInvalidasException();
+
+        if (!senhaCorreta)
+        {
+            var bloqueou = await usuarios.RegistrarFalhaLoginAsync(usuario, agoraUtc, politicaBloqueio, cancellationToken);
+
+            if (bloqueou)
+                logger.LogWarning("Conta bloqueada por tentativas de login inválidas. UsuarioId={UsuarioId}", usuario.Id);
+
+            throw new CredenciaisInvalidasException();
+        }
+
+        if (usuario.FalhasLogin > 0 || usuario.BloqueadoAte.HasValue)
+            await usuarios.ZerarFalhasLoginAsync(usuario, cancellationToken);
 
         switch (usuario.Perfil)
         {
