@@ -204,6 +204,47 @@ public class TratadorDeExcecoesTests
     }
 
     [Fact]
+    public async Task Log_de_erro_inesperado_deve_trazer_a_pilha_externa_e_interna_sem_as_mensagens()
+    {
+        var interna = LancarEPegar(new InvalidOperationException("interna Fulano Teste 11999990000"));
+        var externa = LancarEPegar(new ApplicationException("externa Fulano Teste 11999990000", interna));
+
+        var (status, corpo) = await TratarAsync(externa);
+
+        Assert.Equal(500, status);
+        Assert.DoesNotContain("Fulano", corpo);
+        var erro = Assert.Single(captura.Registros, r => r.Nivel == LogLevel.Error);
+        Assert.Contains(nameof(LancarEPegar), erro.Texto);
+        Assert.Contains(nameof(ApplicationException), erro.Texto);
+        Assert.DoesNotContain("Fulano", erro.Texto);
+        Assert.DoesNotContain("11999990000", erro.Texto);
+        Assert.Null(erro.Excecao);
+    }
+
+    [Fact]
+    public async Task Log_de_erro_de_banco_deve_trazer_tipo_numero_trace_e_pilha()
+    {
+        await TratarAsync(LancarEPegar(ErroDeBanco(2628)));
+
+        var erro = Assert.Single(captura.Registros, r => r.Nivel == LogLevel.Error);
+        Assert.Contains("NumeroErroSql=2628", erro.Texto);
+        Assert.Contains("TraceId=trace-1", erro.Texto);
+        Assert.Contains(nameof(LancarEPegar), erro.Texto);
+        Assert.DoesNotContain(Sentinela, erro.Texto);
+    }
+
+    private static Exception LancarEPegar(Exception excecao)
+    {
+        try
+        {
+            throw excecao;
+        }
+        catch (Exception capturada)
+        {
+            return capturada;
+        }
+    }
+    [Fact]
     public async Task Regra_de_negocio_com_codigo_deve_expor_o_campo_codigo()
     {
         var (status, corpo) = await TratarAsync(new DomainException("A senha deve ter pelo menos 8 caracteres.", "senha_curta"));

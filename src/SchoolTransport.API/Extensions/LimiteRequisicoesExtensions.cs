@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
 namespace SchoolTransport.API.Extensions;
@@ -22,6 +23,9 @@ public static class LimiteRequisicoesExtensions
         services.AddOptions<LimiteRequisicoesOptions>()
             .Bind(configuration.GetSection(LimiteRequisicoesOptions.Secao))
             .ValidateOnStart();
+
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<AvisoDeLimiteExcedido>();
 
         services.AddRateLimiter(options =>
         {
@@ -58,10 +62,7 @@ public static class LimiteRequisicoesExtensions
         if (contexto.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
             http.Response.Headers.RetryAfter = Math.Ceiling(retryAfter.TotalSeconds).ToString(CultureInfo.InvariantCulture);
 
-        var politica = http.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName ?? "desconhecida";
-        http.RequestServices.GetRequiredService<ILoggerFactory>()
-            .CreateLogger("SchoolTransport.API.LimiteRequisicoes")
-            .LogWarning("Requisição rejeitada pelo limite de requisições. Politica={Politica}", politica);
+        RegistrarAviso(http);
 
         await http.RequestServices.GetRequiredService<IProblemDetailsService>().TryWriteAsync(new ProblemDetailsContext
         {
@@ -73,5 +74,27 @@ public static class LimiteRequisicoesExtensions
                 Detail = "Tente novamente mais tarde."
             }
         });
+    }
+
+    private static void RegistrarAviso(HttpContext http)
+    {
+        try
+        {
+            var politica = AvisoDeLimiteExcedido.Normalizar(
+                http.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName);
+
+            if (!http.RequestServices.GetRequiredService<AvisoDeLimiteExcedido>().TentarAvisar(politica, out var suprimidas))
+                return;
+
+            http.RequestServices.GetRequiredService<ILoggerFactory>()
+                .CreateLogger("SchoolTransport.API.LimiteRequisicoes")
+                .LogWarning(
+                    "Requisição rejeitada pelo limite de requisições. Politica={Politica} Suprimidas={Suprimidas}",
+                    politica,
+                    suprimidas);
+        }
+        catch (Exception)
+        {
+        }
     }
 }

@@ -57,7 +57,7 @@ public class RegistroConexoesViagens(IHubContext<ViagensHub> hub, ILogger<Regist
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, "Falha ao encerrar a conexão {ConexaoId} do usuário {UsuarioId}", contexto.ConnectionId, usuarioId);
+                logger.LogWarning("Falha ao encerrar a conexão {ConexaoId} do usuário {UsuarioId}. Falha={Falha}", contexto.ConnectionId, usuarioId, DescricaoDeFalha.De(ex));
             }
         }
 
@@ -74,7 +74,7 @@ public class RegistroConexoesViagens(IHubContext<ViagensHub> hub, ILogger<Regist
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                logger.LogWarning(ex, "Falha ao retirar a conexão {ConexaoId} do grupo do aluno {AlunoId}", contexto.ConnectionId, alunoId);
+                logger.LogWarning("Falha ao retirar a conexão {ConexaoId} do grupo do aluno {AlunoId}. Falha={Falha}", contexto.ConnectionId, alunoId, DescricaoDeFalha.De(ex));
                 contexto.Abort();
             }
         }

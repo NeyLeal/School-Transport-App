@@ -7,12 +7,10 @@ public class LogNotificador(ILogger<LogNotificador> logger) : INotificador
 {
     public Task EnviarAsync(Notificacao notificacao, CancellationToken cancellationToken = default)
     {
-        logger.LogInformation(
-            "Notificação para {Destinatario} ({Telefone}): {Titulo} - {Mensagem}",
-            notificacao.Destinatario,
-            notificacao.Telefone,
-            notificacao.Titulo,
-            notificacao.Mensagem);
+        if (notificacao.UsuarioId is { } usuarioId)
+            logger.LogInformation("Notificação processada para o usuário {UsuarioId}.", usuarioId);
+        else
+            logger.LogInformation("Notificação processada para destinatário sem usuário.");
 
         return Task.CompletedTask;
     }

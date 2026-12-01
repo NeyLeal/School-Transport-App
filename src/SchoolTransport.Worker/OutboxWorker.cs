@@ -1,3 +1,4 @@
+using SchoolTransport.Application.Common;
 using SchoolTransport.Infrastructure.Outbox;
 
 namespace SchoolTransport.Worker;
@@ -20,7 +21,7 @@ public class OutboxWorker(IServiceScopeFactory scopeFactory, IConfiguration conf
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                logger.LogError(ex, "Erro ao processar o outbox");
+                logger.LogError("Erro ao processar o outbox. Falha={Falha}", DescricaoDeFalha.De(ex));
             }
 
             await Task.Delay(_intervalo, stoppingToken);
