@@ -21,6 +21,7 @@ public interface ISenhaHasher
 {
     string Gerar(string senha);
     bool Verificar(string senha, string hash);
+    string HashInexistente { get; }
 }
 
 public interface ITokenService

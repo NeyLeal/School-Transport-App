@@ -9,11 +9,18 @@ using SchoolTransport.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.WebHost.ConfigureKestrel(kestrel => kestrel.AddServerHeader = false);
+builder.Configuration.ValidarHostsPermitidos(builder.Environment.IsDevelopment());
+
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IUsuarioAtual, UsuarioAtualHttp>();
 builder.Services.AddAutenticacaoJwt(builder.Configuration);
+builder.Services.AddBorda(builder.Configuration);
+builder.Services.AddBloqueioLogin(builder.Configuration);
+builder.Services.AddLimiteRequisicoes(builder.Configuration);
+builder.Services.AddSaude();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<TratadorDeExcecoes>();
 builder.Services.AddOpenApiComJwt();
@@ -25,6 +32,7 @@ builder.Services.AddScoped<IPublicadorViagens, SignalRPublicadorViagens>();
 
 var app = builder.Build();
 
+app.UseEncaminhamentoConfiavel(app.Configuration);
 app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
@@ -38,10 +46,19 @@ if (app.Environment.IsDevelopment())
     }
 }
 
+if (!app.Environment.IsDevelopment())
+    app.UseHsts();
+
 app.UseHttpsRedirection();
+app.UseCabecalhosSeguros();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+ix/hub-vinculo-atual
 app.MapHubViagens();
+app.MapSaude();
+app.MapHub<ViagensHub>($"/{TempoRealViagens.Rota}");
+
 
 app.Run();

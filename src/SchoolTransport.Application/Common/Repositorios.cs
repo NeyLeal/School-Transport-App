@@ -1,3 +1,4 @@
+using SchoolTransport.Domain.Common;
 using SchoolTransport.Domain.Entities;
 
 namespace SchoolTransport.Application.Common;
@@ -9,6 +10,8 @@ public interface IUsuarioRepository
     Task<bool> EmailEmUsoAsync(string email, CancellationToken cancellationToken = default);
     Task AdicionarAsync(Usuario usuario, CancellationToken cancellationToken = default);
     void Remover(Usuario usuario);
+    Task<bool> RegistrarFalhaLoginAsync(Usuario usuario, DateTime agoraUtc, PoliticaBloqueioLogin politica, CancellationToken cancellationToken = default);
+    Task ZerarFalhasLoginAsync(Usuario usuario, CancellationToken cancellationToken = default);
 }
 
 public interface IMotoristaRepository
