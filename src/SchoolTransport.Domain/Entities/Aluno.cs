@@ -116,14 +116,14 @@ public class Aluno : AggregateRoot
         string enderecoPadraoIda,
         string enderecoPadraoVolta)
     {
-        if (valorMensalidade <= 0)
-            throw new DomainException("O valor da mensalidade deve ser maior que zero.");
+        if (valorMensalidade <= 0 || valorMensalidade > LimitesDeCampo.MensalidadeMaxima)
+            throw new DomainException("O valor da mensalidade deve ser maior que zero e de até 99.999.999,99.");
 
         EscolaId = Guard.Obrigatorio(escolaId, "O aluno precisa estar vinculado a uma escola.");
-        Nome = Guard.Obrigatorio(nome, "O nome do aluno é obrigatório.");
+        Nome = Guard.Obrigatorio(nome, "O nome do aluno é obrigatório.", LimitesDeCampo.Nome);
         DataNascimento = dataNascimento;
         ValorMensalidade = valorMensalidade;
-        EnderecoPadraoIda = Guard.Obrigatorio(enderecoPadraoIda, "O endereço de ida é obrigatório.");
-        EnderecoPadraoVolta = Guard.Obrigatorio(enderecoPadraoVolta, "O endereço de volta é obrigatório.");
+        EnderecoPadraoIda = Guard.Obrigatorio(enderecoPadraoIda, "O endereço de ida é obrigatório.", LimitesDeCampo.Endereco);
+        EnderecoPadraoVolta = Guard.Obrigatorio(enderecoPadraoVolta, "O endereço de volta é obrigatório.", LimitesDeCampo.Endereco);
     }
 }

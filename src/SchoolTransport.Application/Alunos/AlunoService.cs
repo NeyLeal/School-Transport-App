@@ -2,6 +2,8 @@ using SchoolTransport.Application.Common;
 using SchoolTransport.Contracts.Alunos;
 using SchoolTransport.Domain.Entities;
 using SchoolTransport.Domain.Enums;
+using SchoolTransport.Domain.Exceptions;
+using ParentescoContrato = SchoolTransport.Contracts.Comum.Parentesco;
 
 namespace SchoolTransport.Application.Alunos;
 
@@ -11,8 +13,11 @@ public class AlunoService(
     IResponsavelRepository responsaveis,
     IUsuarioAtual usuarioAtual,
     IUnitOfWork unitOfWork,
-    IControleConexoesTempoReal conexoes)
+    IControleConexoesTempoReal conexoes,
+    IRelogio relogio)
 {
+    public const int AnosMaximosDeIdade = 100;
+
     public async Task<IReadOnlyList<AlunoResponse>> ListarAsync(bool incluirInativos, CancellationToken cancellationToken = default)
     {
         var lista = await alunos.ListarAsync(usuarioAtual.MotoristaId, incluirInativos, cancellationToken);
@@ -24,6 +29,7 @@ public class AlunoService(
 
     public async Task<AlunoResponse> CriarAsync(AlunoRequest request, CancellationToken cancellationToken = default)
     {
+        GarantirDataNascimento(request.DataNascimento);
         await GarantirEscolaAsync(request.EscolaId, cancellationToken);
 
         var aluno = new Aluno(
@@ -43,6 +49,7 @@ public class AlunoService(
 
     public async Task<AlunoResponse> AtualizarAsync(Guid id, AlunoRequest request, CancellationToken cancellationToken = default)
     {
+        GarantirDataNascimento(request.DataNascimento);
         var aluno = await ObterEntidadeAsync(id, cancellationToken);
         await GarantirEscolaAsync(request.EscolaId, cancellationToken);
 
@@ -72,6 +79,7 @@ public class AlunoService(
 
     public async Task<AlunoDetalheResponse> VincularResponsavelAsync(Guid id, VinculoResponsavelRequest request, CancellationToken cancellationToken = default)
     {
+        var parentesco = ConverterParentesco(request.Parentesco);
         var aluno = await ObterEntidadeAsync(id, cancellationToken);
 
         _ = await responsaveis.ObterAsync(usuarioAtual.MotoristaId, request.ResponsavelId, cancellationToken)
@@ -79,7 +87,7 @@ public class AlunoService(
 
         aluno.VincularResponsavel(
             request.ResponsavelId,
-            (ParentescoResponsavel)request.Parentesco,
+            parentesco,
             request.PodeAlterarEndereco,
             request.RecebeNotificacoes);
 
@@ -89,11 +97,12 @@ public class AlunoService(
 
     public async Task<AlunoDetalheResponse> AtualizarVinculoAsync(Guid id, VinculoResponsavelRequest request, CancellationToken cancellationToken = default)
     {
+        var parentesco = ConverterParentesco(request.Parentesco);
         var aluno = await ObterEntidadeAsync(id, cancellationToken);
 
         aluno.AtualizarVinculoResponsavel(
             request.ResponsavelId,
-            (ParentescoResponsavel)request.Parentesco,
+            parentesco,
             request.PodeAlterarEndereco,
             request.RecebeNotificacoes);
 
@@ -110,6 +119,23 @@ public class AlunoService(
 
         if (usuarioId is { } usuarioDoResponsavel)
             await conexoes.RemoverAlunoDosGruposAsync(usuarioDoResponsavel, aluno.Id, CancellationToken.None);
+    }
+
+    private static ParentescoResponsavel ConverterParentesco(ParentescoContrato parentesco) =>
+        Enum.IsDefined(parentesco)
+            ? (ParentescoResponsavel)(int)parentesco
+            : throw new DomainException("Parentesco inválido.");
+
+    private void GarantirDataNascimento(DateOnly? dataNascimento)
+    {
+        if (dataNascimento is not { } data)
+            return;
+
+        if (data > relogio.Hoje)
+            throw new DomainException("A data de nascimento não pode ser futura.");
+
+        if (data < relogio.Hoje.AddYears(-AnosMaximosDeIdade))
+            throw new DomainException($"A data de nascimento não pode ser anterior a {AnosMaximosDeIdade} anos atrás.");
     }
 
     private static AlunoDetalheResponse Detalhar(Aluno aluno) =>

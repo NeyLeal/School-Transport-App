@@ -13,14 +13,14 @@ public class Escola : AggregateRoot
     public Escola(Guid motoristaId, string nome, string endereco)
     {
         MotoristaId = Guard.Obrigatorio(motoristaId, "A escola precisa estar vinculada a um motorista.");
-        Nome = Guard.Obrigatorio(nome, "O nome da escola é obrigatório.");
-        Endereco = Guard.Obrigatorio(endereco, "O endereço da escola é obrigatório.");
+        Nome = Guard.Obrigatorio(nome, "O nome da escola é obrigatório.", LimitesDeCampo.NomeEscola);
+        Endereco = Guard.Obrigatorio(endereco, "O endereço da escola é obrigatório.", LimitesDeCampo.Endereco);
     }
 
     public void Atualizar(string nome, string endereco)
     {
-        Nome = Guard.Obrigatorio(nome, "O nome da escola é obrigatório.");
-        Endereco = Guard.Obrigatorio(endereco, "O endereço da escola é obrigatório.");
+        Nome = Guard.Obrigatorio(nome, "O nome da escola é obrigatório.", LimitesDeCampo.NomeEscola);
+        Endereco = Guard.Obrigatorio(endereco, "O endereço da escola é obrigatório.", LimitesDeCampo.Endereco);
         MarcarComoAtualizado();
     }
 }

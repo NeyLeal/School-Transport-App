@@ -18,15 +18,15 @@ public class Motorista : AggregateRoot
     public Motorista(Guid usuarioId, string nome, string cnh, string telefone)
     {
         UsuarioId = Guard.Obrigatorio(usuarioId, "O motorista precisa estar vinculado a um usuário.");
-        Nome = Guard.Obrigatorio(nome, "O nome do motorista é obrigatório.");
-        Cnh = Guard.Obrigatorio(cnh, "A CNH do motorista é obrigatória.");
-        Telefone = Guard.Obrigatorio(telefone, "O telefone do motorista é obrigatório.");
+        Nome = Guard.Obrigatorio(nome, "O nome do motorista é obrigatório.", LimitesDeCampo.Nome);
+        Cnh = Guard.Obrigatorio(cnh, "A CNH do motorista é obrigatória.", LimitesDeCampo.Cnh);
+        Telefone = Guard.Obrigatorio(telefone, "O telefone do motorista é obrigatório.", LimitesDeCampo.Telefone);
     }
 
     public void AtualizarDados(string nome, string telefone)
     {
-        Nome = Guard.Obrigatorio(nome, "O nome do motorista é obrigatório.");
-        Telefone = Guard.Obrigatorio(telefone, "O telefone do motorista é obrigatório.");
+        Nome = Guard.Obrigatorio(nome, "O nome do motorista é obrigatório.", LimitesDeCampo.Nome);
+        Telefone = Guard.Obrigatorio(telefone, "O telefone do motorista é obrigatório.", LimitesDeCampo.Telefone);
         MarcarComoAtualizado();
     }
 

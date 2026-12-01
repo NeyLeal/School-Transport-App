@@ -17,6 +17,8 @@ public class ViagemService(
     IUnitOfWork unitOfWork,
     IPublicadorViagens publicador)
 {
+    public const int DiasMaximosAFrente = 366;
+
     public async Task<IReadOnlyList<ViagemResponse>> ListarAsync(DateOnly? data, CancellationToken cancellationToken = default)
     {
         await GarantirAjudanteAtivoAsync(cancellationToken);
@@ -26,7 +28,7 @@ public class ViagemService(
 
     public async Task<GerarViagensResponse> GerarAsync(GerarViagensRequest request, CancellationToken cancellationToken = default)
     {
-        GarantirDataNaoPassada(request.Data);
+        GarantirDataNaJanela(request.Data);
 
         var ativos = await alunos.ListarAsync(usuarioAtual.MotoristaId, incluirInativos: false, cancellationToken);
         var comViagem = await viagens.AlunosComViagemAsync(usuarioAtual.MotoristaId, request.Data, cancellationToken);
@@ -90,8 +92,9 @@ public class ViagemService(
 
     public async Task<ViagemResponse> AlterarEnderecoAsync(AlterarEnderecoRequest request, CancellationToken cancellationToken = default)
     {
+        var trajeto = ConverterTrajeto(request.Trajeto);
         var viagem = await ObterOuCriarViagemAsync(request.AlunoId, request.Data, exigirPermissaoEndereco: true, cancellationToken);
-        viagem.AlterarEndereco((TrajetoDominio)request.Trajeto, request.Endereco, relogio.Agora);
+        viagem.AlterarEndereco(trajeto, request.Endereco, relogio.Agora);
         return await SalvarEPublicarAsync(viagem, cancellationToken);
     }
 
@@ -136,7 +139,7 @@ public class ViagemService(
 
     private async Task<ViagemAluno> ObterOuCriarViagemAsync(Guid alunoId, DateOnly data, bool exigirPermissaoEndereco, CancellationToken cancellationToken)
     {
-        GarantirDataNaoPassada(data);
+        GarantirDataNaJanela(data);
 
         var aluno = await alunos.ObterAsync(alunoId, cancellationToken)
             ?? throw new NaoEncontradoException("Aluno não encontrado.");
@@ -160,10 +163,11 @@ public class ViagemService(
             var responsavelId = usuarioAtual.ResponsavelId
                 ?? throw new AcessoNegadoException("Responsável não identificado.");
 
+            if (aluno.Responsaveis.All(r => r.ResponsavelId != responsavelId))
+                throw new NaoEncontradoException("Aluno não encontrado.");
+
             if (exigirPermissaoEndereco)
                 aluno.GarantirPermissaoAlteracaoEndereco(responsavelId);
-            else
-                aluno.GarantirResponsavelVinculado(responsavelId);
 
             return;
         }
@@ -172,9 +176,17 @@ public class ViagemService(
             throw new NaoEncontradoException("Aluno não encontrado.");
     }
 
-    private void GarantirDataNaoPassada(DateOnly data)
+    private static TrajetoDominio ConverterTrajeto(SchoolTransport.Contracts.Comum.Trajeto trajeto) =>
+        Enum.IsDefined(trajeto)
+            ? (TrajetoDominio)(int)trajeto
+            : throw new DomainException("Trajeto inválido.");
+
+    private void GarantirDataNaJanela(DateOnly data)
     {
         if (data < relogio.Hoje)
             throw new DomainException("Não é possível alterar viagens de datas passadas.");
+
+        if (data > relogio.Hoje.AddDays(DiasMaximosAFrente))
+            throw new DomainException($"A data não pode ser mais de {DiasMaximosAFrente} dias à frente.");
     }
 }

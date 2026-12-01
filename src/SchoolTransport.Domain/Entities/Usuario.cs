@@ -18,7 +18,7 @@ public class Usuario : AggregateRoot
 
     public Usuario(string nome, string email, string senhaHash, PerfilUsuario perfil)
     {
-        Nome = Guard.Obrigatorio(nome, "O nome do usuário é obrigatório.");
+        Nome = Guard.Obrigatorio(nome, "O nome do usuário é obrigatório.", LimitesDeCampo.Nome);
         Email = Guard.Email(email, "E-mail do usuário inválido.");
         SenhaHash = Guard.Obrigatorio(senhaHash, "A senha do usuário é obrigatória.");
         Perfil = perfil;

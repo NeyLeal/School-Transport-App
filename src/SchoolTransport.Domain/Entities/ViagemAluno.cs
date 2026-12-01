@@ -84,7 +84,7 @@ public class ViagemAluno : AggregateRoot
 
     public void AlterarEndereco(Trajeto trajeto, string novoEndereco, DateTime agora)
     {
-        var endereco = Guard.Obrigatorio(novoEndereco, "O novo endereço é obrigatório.");
+        var endereco = Guard.Obrigatorio(novoEndereco, "O novo endereço é obrigatório.", LimitesDeCampo.Endereco);
         var inicioDaViagem = Data.ToDateTime(TimeOnly.MinValue);
 
         if ((inicioDaViagem - agora).TotalHours < HorasMinimasAlteracaoEndereco)

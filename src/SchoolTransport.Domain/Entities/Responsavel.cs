@@ -16,8 +16,8 @@ public class Responsavel : AggregateRoot
     public Responsavel(Guid motoristaId, string nome, string telefone, string email)
     {
         MotoristaId = Guard.Obrigatorio(motoristaId, "O responsável precisa estar vinculado a um motorista.");
-        Nome = Guard.Obrigatorio(nome, "O nome do responsável é obrigatório.");
-        Telefone = Guard.Obrigatorio(telefone, "O telefone do responsável é obrigatório.");
+        Nome = Guard.Obrigatorio(nome, "O nome do responsável é obrigatório.", LimitesDeCampo.Nome);
+        Telefone = Guard.Obrigatorio(telefone, "O telefone do responsável é obrigatório.", LimitesDeCampo.Telefone);
         Email = Guard.Email(email, "E-mail do responsável inválido.");
     }
 
@@ -28,8 +28,8 @@ public class Responsavel : AggregateRoot
         if (PossuiAcesso && !string.Equals(Email, email?.Trim(), StringComparison.OrdinalIgnoreCase))
             throw new DomainException("Não é possível alterar o e-mail de um responsável com acesso ativo.");
 
-        Nome = Guard.Obrigatorio(nome, "O nome do responsável é obrigatório.");
-        Telefone = Guard.Obrigatorio(telefone, "O telefone do responsável é obrigatório.");
+        Nome = Guard.Obrigatorio(nome, "O nome do responsável é obrigatório.", LimitesDeCampo.Nome);
+        Telefone = Guard.Obrigatorio(telefone, "O telefone do responsável é obrigatório.", LimitesDeCampo.Telefone);
         Email = Guard.Email(email, "E-mail do responsável inválido.");
         MarcarComoAtualizado();
     }

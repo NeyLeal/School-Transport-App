@@ -2,6 +2,7 @@ using System.Reflection;
 using SchoolTransport.Application.Alunos;
 using SchoolTransport.Application.Common;
 using SchoolTransport.Application.Motoristas;
+using SchoolTransport.Domain.Common;
 using SchoolTransport.Domain.Entities;
 using SchoolTransport.Domain.Enums;
 
@@ -65,6 +66,9 @@ public class EncerramentoPosCommitTests
         public void Remover(Usuario usuario)
         {
         }
+
+        public Task<bool> RegistrarFalhaLoginAsync(Usuario usuario, DateTime agoraUtc, PoliticaBloqueioLogin politica, CancellationToken cancellationToken = default) => Task.FromResult(false);
+        public Task ZerarFalhasLoginAsync(Usuario usuario, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
     private class AlunosFake(Aluno aluno) : IAlunoRepository
@@ -134,7 +138,8 @@ public class EncerramentoPosCommitTests
             null!,
             new UsuarioAtualFake(motoristaId),
             new UnidadeDeTrabalhoFake(_eventos),
-            controle);
+            controle,
+            new RelogioFixo(new DateOnly(2026, 12, 1)));
 
         await servico.DesvincularResponsavelAsync(aluno.Id, responsavel.Id);
 
@@ -158,7 +163,8 @@ public class EncerramentoPosCommitTests
             null!,
             new UsuarioAtualFake(motoristaId),
             new UnidadeDeTrabalhoFake(_eventos),
-            controle);
+            controle,
+            new RelogioFixo(new DateOnly(2026, 12, 1)));
 
         await servico.DesvincularResponsavelAsync(aluno.Id, responsavel.Id);
 
