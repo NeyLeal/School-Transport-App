@@ -77,16 +77,18 @@ public class TratadorDeExcecoes(IProblemDetailsService problemDetails, ILogger<T
         if (exception is DbUpdateException)
         {
             logger.LogError(
-                "Falha ao salvar no banco de dados. TipoExcecao={TipoExcecao} NumeroErroSql={NumeroErroSql} TraceId={TraceId}",
+                "Falha ao salvar no banco de dados. TipoExcecao={TipoExcecao} NumeroErroSql={NumeroErroSql} TraceId={TraceId} Falha={Falha}",
                 exception.GetType().Name,
                 ObterNumeroSql(exception),
-                httpContext.TraceIdentifier);
+                httpContext.TraceIdentifier,
+                DescricaoDeFalha.De(exception));
             return;
         }
 
         logger.LogError(
-            "Erro não tratado. TipoExcecao={TipoExcecao} TraceId={TraceId}",
+            "Erro não tratado. TipoExcecao={TipoExcecao} TraceId={TraceId} Falha={Falha}",
             exception.GetType().Name,
-            httpContext.TraceIdentifier);
+            httpContext.TraceIdentifier,
+            DescricaoDeFalha.De(exception));
     }
 }

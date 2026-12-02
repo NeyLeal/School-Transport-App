@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using SchoolTransport.Application.Common;
 using SchoolTransport.Application.Notificacoes;
 using SchoolTransport.Domain.Events;
 using SchoolTransport.Infrastructure.Persistence;
@@ -41,7 +42,7 @@ public class OutboxProcessor(
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Falha ao processar a mensagem {MensagemId} do outbox", mensagem.Id);
+                logger.LogError("Falha ao processar a mensagem {MensagemId} do outbox. Falha={Falha}", mensagem.Id, DescricaoDeFalha.De(ex));
                 mensagem.RegistrarFalha(ex.Message);
             }
         }

@@ -18,7 +18,7 @@ public class FcmNotificador(
     {
         if (notificacao.UsuarioId is not { } usuarioId)
         {
-            logger.LogInformation("{Destinatario} não tem acesso ao app; push não enviado: {Mensagem}", notificacao.Destinatario, notificacao.Mensagem);
+            logger.LogInformation("Destinatário sem acesso ao app; push não enviado.");
             return;
         }
 
@@ -26,7 +26,7 @@ public class FcmNotificador(
 
         if (aparelhos.Count == 0)
         {
-            logger.LogInformation("{Destinatario} não tem aparelho registrado; push não enviado: {Mensagem}", notificacao.Destinatario, notificacao.Mensagem);
+            logger.LogInformation("Usuário {UsuarioId} não tem aparelho registrado; push não enviado.", usuarioId);
             return;
         }
 
@@ -59,14 +59,19 @@ public class FcmNotificador(
             {
                 // Removido junto com o SaveChanges do lote do outbox.
                 dispositivos.Remover(aparelhos[i]);
-                logger.LogInformation("Token de push inválido removido para {Destinatario} ({Codigo})", notificacao.Destinatario, codigo);
+                logger.LogInformation("Token de push inválido removido para o usuário {UsuarioId} ({Codigo})", usuarioId, codigo);
             }
             else
             {
-                logger.LogWarning(resultado.Exception, "Falha ao enviar push para {Destinatario}", notificacao.Destinatario);
+                logger.LogWarning(
+                    "Falha ao enviar push para o usuário {UsuarioId}. MessagingErrorCode={MessagingErrorCode} ErrorCode={ErrorCode} Falha={Falha}",
+                    usuarioId,
+                    resultado.Exception?.MessagingErrorCode,
+                    resultado.Exception?.ErrorCode,
+                    DescricaoDeFalha.De(resultado.Exception));
             }
         }
 
-        logger.LogInformation("Push para {Destinatario}: {Sucesso} de {Total} aparelhos", notificacao.Destinatario, resposta.SuccessCount, aparelhos.Count);
+        logger.LogInformation("Push para o usuário {UsuarioId}: {Sucesso} de {Total} aparelhos", usuarioId, resposta.SuccessCount, aparelhos.Count);
     }
 }
